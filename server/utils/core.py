@@ -82,10 +82,12 @@ class SuccessDownloadPacket(DownloadPacket):
 
 class Utils:
     @staticmethod
-    async def run_command(cmd: str) -> CommandResult:
+    async def run_command(cmd: str | list[str]) -> CommandResult:
         """Run given command."""
-        proc = await asyncio.create_subprocess_shell(
-            cmd,
+        cmd_list = shlex.split(cmd) if isinstance(cmd, str) else cmd
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd_list,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
@@ -99,11 +101,12 @@ class Utils:
         )
 
     @staticmethod
-    async def run_command_for_success(cmd: str) -> CommandResult2:
+    async def run_command_for_success(cmd: str | list[str]) -> CommandResult2:
         """Run given command and if the exit code is not 0 raise and exception."""
         result = await Utils.run_command(cmd)
         if result.exit_code != 0:
-            raise RuntimeError("Invalid exit code for command", (result.exit_code, cmd, result.stdout, result.stderr))
+            cmd_str = cmd if isinstance(cmd, str) else shlex.join(cmd)
+            raise RuntimeError("Invalid exit code for command", (result.exit_code, cmd_str, result.stdout, result.stderr))
         return CommandResult2(stdout=result.stdout, stderr=result.stderr)
 
     @staticmethod
