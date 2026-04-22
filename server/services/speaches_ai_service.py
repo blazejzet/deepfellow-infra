@@ -876,7 +876,6 @@ class SpeachesAIService(Base2Service[InstalledInfo, DownloadedInfo]):
             if model.type == "tts":
 
                 async def on_request(body: CreateSpeechRequest, request: Request | None) -> StreamingResponse:
-                    body.voice = "" if not body.voice else body.voice  # Fix for 422 status code
                     proxy_options = ProxyOptions(url=f"{info.base_url}/v1/audio/speech", rewrite_model_to=model_id)
                     if model.id and model.default_model and model.langs_models:
                         proxy_options.rewrite_model_to = body.model = self.choose_model_for_language(
