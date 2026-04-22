@@ -17,7 +17,7 @@ from uuid import uuid4
 from aiohttp import FormData
 from fastapi import File as FastApiFile
 from fastapi import UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 LLM_ENDPOINTS = ["v1/completions, v1/chat/completions", "v1/responses", "v1/messages"]
 EMBEDDINGS_ENDPOINTS = ["/v1/embeddings"]
@@ -354,6 +354,13 @@ class CreateSpeechRequest(BaseModel):
             )
         ),
     ] = None
+
+    @model_validator(mode="after")
+    def set_voice_to_empty_string(self) -> "CreateSpeechRequest":
+        """Set voice to an empty string if it's null or falsy."""
+        if not self.voice:
+            self.voice = ""
+        return self
 
 
 class ModelProps(BaseModel):
