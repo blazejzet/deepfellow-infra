@@ -9,6 +9,7 @@
 
 """Ollama external service."""
 
+import asyncio
 import json
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
@@ -274,14 +275,18 @@ class OllamaExternalService(Base2Service[InstalledInfo, DownloadedInfo]):
     async def _uninstall_instance(self, instance: str, options: UninstallServiceIn) -> None:
         installed = self.get_instance_info(instance).installed
         if installed:
-            for model in installed.models.copy().values():
+            tasks = []
+            for model in list(installed.models.values()):
                 if model.type == "llm":
                     self.endpoint_registry.unregister_chat_completion(model.registered_name, model.registration_id)
                 if model.type == "embedding":
                     self.endpoint_registry.unregister_embeddings(model.registered_name, model.registration_id)
 
                 if not self.is_model_installed_in_other_instance(instance, model.id):
-                    await self._uninstall_model(instance, model.id, UninstallModelIn(purge=options.purge))
+                    tasks.append(self._uninstall_model(instance, model.id, UninstallModelIn(purge=options.purge)))
+
+            if tasks:
+                await asyncio.gather(*tasks)
 
         self.instances_info[instance].installed = None
 
