@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from server.applicationcontext import get_base_url
 from server.docker import DockerImage, DockerOptions
@@ -82,7 +82,7 @@ class SrvCustomCustomModel(BaseModel):
     volumes: list[str] | None = None
     envs: dict[str, str] | None = None
     healthcheck_cmd: str | None = None
-    healthcheck_start_period: str | None = None  # TODO change to str time
+    healthcheck_start_period: Annotated[str, StringConstraints(pattern=r"^\d+[smh]$")] | None = None
 
 
 @dataclass
