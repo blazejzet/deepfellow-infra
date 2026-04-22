@@ -30,3 +30,17 @@ def test_join_url(a: str, b: str, expectation: str, utils: Utils):
     result = utils.join_url(a, b)
 
     assert result == expectation
+
+
+@pytest.mark.asyncio
+async def test_run_command_with_list(utils: Utils):
+    result = await utils.run_command(["echo", "hello", "world"])
+    assert result.exit_code == 0
+    assert result.stdout == "hello world"
+
+
+@pytest.mark.asyncio
+async def test_run_command_with_string(utils: Utils):
+    result = await utils.run_command("echo 'hello world'")
+    assert result.exit_code == 0
+    assert result.stdout == "hello world"

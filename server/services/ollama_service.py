@@ -615,8 +615,10 @@ class OllamaService(Base2Service[InstalledInfo, DownloadedInfo]):
         self, compose_filepath: Path, service_name: str, model: str, model_path: str, quantization: str | None
     ) -> str:
         """Send message to ollama to create model from Modelfile.."""
-        quantization_param = f"-q {quantization} " if quantization else ""
-        cmd = f"ollama create {quantization_param}{model} -f {model_path}"
+        cmd = ["ollama", "create"]
+        if quantization:
+            cmd.extend(["-q", quantization])
+        cmd.extend([model, "-f", model_path])
         return await self.docker_service.run_command_docker_compose(compose_filepath, service_name, cmd)
 
     async def _download_with_downloader(
