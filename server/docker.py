@@ -510,7 +510,9 @@ class DockerService:
     async def docker_compose_status(self, docker_compose_file_path: Path) -> DockerComposeStatus:
         """Get status for given docker compose."""
         docker_compose_cmd = self.docker_compose_cmd
-        res = await Utils.run_command(f"{docker_compose_cmd} -f {docker_compose_file_path} logs")
+        cmd_parts = [*docker_compose_cmd.split(), "-f", str(docker_compose_file_path), "logs"]
+        cmd = " ".join(Utils.shell_escape(part) for part in cmd_parts)
+        res = await Utils.run_command(cmd)
         if res.exit_code == 1 and res.stderr.strip() == f"Error: file '{docker_compose_file_path}' not found":
             return DockerComposeStatus(success=True, info="not found")
         return DockerComposeStatus(success=True, info=res.stdout)
@@ -521,7 +523,8 @@ class DockerService:
         if not docker_compose_file_path.exists():
             return False
         try:
-            cmd = f"{docker_compose_cmd} -f {docker_compose_file_path} ps --services --filter status=running"
+            cmd_parts = [*docker_compose_cmd.split(), "-f", str(docker_compose_file_path), "ps", "--services", "--filter", "status=running"]
+            cmd = " ".join(Utils.shell_escape(part) for part in cmd_parts)
             result = await Utils.run_command(cmd)
             return service_name in result.stdout  # noqa: TRY300
         except Exception:
@@ -581,7 +584,8 @@ class DockerService:
             return False
 
         try:
-            cmd = f"{docker_compose_cmd} -f {docker_compose_file_path} ps {service_name} --format json"
+            cmd_parts = [*docker_compose_cmd.split(), "-f", str(docker_compose_file_path), "ps", service_name, "--format", "json"]
+            cmd = " ".join(Utils.shell_escape(part) for part in cmd_parts)
             result = await Utils.run_command(cmd)
 
             if result.exit_code != 0:
@@ -786,7 +790,9 @@ class DockerService:
         """Stop docker compose and remove the file."""
         docker_compose_cmd = self.docker_compose_cmd
         docker_compose_file = self.get_docker_compose_file_path(options.name)
-        await Utils.run_command(f"{docker_compose_cmd} -f {docker_compose_file} down")
+        cmd_parts = [*docker_compose_cmd.split(), "-f", str(docker_compose_file), "down"]
+        cmd = " ".join(Utils.shell_escape(part) for part in cmd_parts)
+        await Utils.run_command(cmd)
         if docker_compose_file.is_file():
             docker_compose_file.unlink()
         if self.config.compose_prefix:
