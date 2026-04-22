@@ -44,7 +44,7 @@ function setSnapshot(next: Snapshot) {
 	emit();
 }
 
-function normalizeProgress(progress: InstallProgress | undefined): InstallProgress | undefined {
+export function normalizeProgress(progress: InstallProgress | undefined): InstallProgress | undefined {
 	if (!progress) return undefined;
 	const value = progress.value;
 	if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
