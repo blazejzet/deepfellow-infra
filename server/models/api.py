@@ -1440,10 +1440,6 @@ class ResponsesRequest(BaseModel):
             ),
         ),
     ] = {}
-    service_tier: Annotated[
-        Literal["auto", "default", "flex", "priority"],
-        Field(deprecated=True, description="[Not supported. Placeholder for compatibility]"),
-    ] = "auto"
     store: Annotated[
         bool, Field(description="[Currently not supported] Whether to store the generated model response for later retrieval via API.")
     ] = True
